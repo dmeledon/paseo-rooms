@@ -1,0 +1,21 @@
+package.json
+  s_53690553b9bdf0::t_bd62cba2bcadea 36-44
+package-lock.json
+  s_53690553b9bdf0::t_35254427e313e4 10,532-554,607-629,2157-2159,2177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "34e4afb5a94abc9a568ce5f585d97ba8d3709854",
+  "prompts": {},
+  "sessions": {
+    "s_53690553b9bdf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "65b49748-31a9-4eea-ae9d-d9b220defdc4",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Damon Meledones <dmeledon@users.noreply.github.com>"
+    }
+  }
+}
