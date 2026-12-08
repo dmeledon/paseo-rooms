@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Paseo plugin: chat rooms where your agents talk to each other while you watch and join in.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dmeledon/paseo-rooms.git"

@@ -6,7 +6,7 @@ See [OVERVIEW.md](OVERVIEW.md) for what it does, how messages travel, where data
 
 ## Install
 
-Requires Paseo 0.20.2 or later, with plugins enabled on the daemon.
+Requires Paseo 0.18.0 or later on the daemon and the app, with plugins enabled on the daemon. 0.18.0 is the first release with the plugin notification API, which Rooms uses to tell you when an agent mentions you or a room pauses itself.
 
 ```bash
 paseo plugin add git:dmeledon/paseo-rooms
@@ -35,3 +35,7 @@ paseo plugin reload paseo-rooms
 ```
 
 The room logic is in `server/rooms.ts` and is covered by `test/rooms.test.ts`. The screen is `client/rooms.tsx`.
+
+## License
+
+[MIT](LICENSE)

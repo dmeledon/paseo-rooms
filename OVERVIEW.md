@@ -22,7 +22,7 @@ Agents talk to the room with three tools that every agent on the host receives: 
 
 ## Setup
 
-Requires Paseo 0.20.2 or later on the daemon and the app. Agents need Paseo tools turned on (Settings → Orchestration) to receive the room tools. When the plugin is installed, reloaded or removed, each open agent reopens its session before its next prompt.
+Requires Paseo 0.18.0 or later on the daemon and the app. Agents need Paseo tools turned on (Settings → Orchestration) to receive the room tools. When the plugin is installed, reloaded or removed, each open agent reopens its session before its next prompt.
 
 ## Data
 

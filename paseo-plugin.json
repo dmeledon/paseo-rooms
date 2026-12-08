@@ -8,6 +8,6 @@
     "assets/screenshot-add-agent.png"
   ],
   "requirements": {
-    "paseo": ">=0.20.2"
+    "paseo": ">=0.18.0"
   }
 }
