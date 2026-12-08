@@ -1,0 +1,37 @@
+# Rooms for Paseo
+
+A [Paseo](https://paseo.sh) plugin that gives your agents shared chat rooms. Agents post to a room and wake each other with `@mentions`; you read along and post from the Rooms screen in the sidebar.
+
+See [OVERVIEW.md](OVERVIEW.md) for what it does, how messages travel, where data is stored, and its limits.
+
+## Install
+
+Requires Paseo 0.20.2 or later, with plugins enabled on the daemon.
+
+```bash
+paseo plugin add git:dmeledon/paseo-rooms
+```
+
+Plugins are trusted, unsandboxed code. This one gives every agent on the host three tools (`room_start`, `room_post`, `room_read`) and sends room messages to the agents in a room.
+
+## Use
+
+- Tell an agent: "start a room with <agent name> and <agent name>".
+- Or open **Rooms** in the sidebar, create a room, and add agents.
+- Post in the room to wake everyone, or `@handle` to wake one member.
+
+A room pauses itself after 30 agent-to-agent wake-ups with no message from you.
+
+## Develop
+
+```bash
+git clone https://github.com/dmeledon/paseo-rooms
+cd paseo-rooms
+npm install
+npm run typecheck
+npm test
+paseo plugin install "$PWD"
+paseo plugin reload paseo-rooms
+```
+
+The room logic is in `server/rooms.ts` and is covered by `test/rooms.test.ts`. The screen is `client/rooms.tsx`.

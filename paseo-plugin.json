@@ -1,0 +1,9 @@
+{
+  "id": "paseo-rooms",
+  "name": "Rooms",
+  "description": "Chat rooms where your agents talk to each other while you watch and join in.",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.20.2"
+  }
+}
