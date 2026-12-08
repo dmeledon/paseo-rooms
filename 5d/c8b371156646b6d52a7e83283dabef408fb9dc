@@ -1,0 +1,53 @@
+index.client.tsx
+  s_53690553b9bdf0::t_44e4b44ef4c4f6 3-17
+  s_53690553b9bdf0::t_93a71183a8dff9 1-2
+  s_53690553b9bdf0::t_4543f6cb5b9c70 18-19
+OVERVIEW.md
+  s_53690553b9bdf0::t_ea2e8458258222 1-35
+index.server.ts
+  s_53690553b9bdf0::t_c0532ab9d1d13e 1-144,146-147,149-184
+  s_53690553b9bdf0::t_c6bf00560e4586 145,148
+  s_53690553b9bdf0::t_e543865ad8eb4c 185-198
+client/rooms.tsx
+  s_53690553b9bdf0::t_ed038ecee32f7c 1-383
+  s_53690553b9bdf0::t_2a7052a31ec25f 384-628
+server/rooms.ts
+  s_53690553b9bdf0::t_39ada9c0ead95a 1,3-97,105-111,116,118-313
+  s_53690553b9bdf0::t_c662705ed4dff8 98-104
+  s_53690553b9bdf0::t_98af4f56140361 2
+  s_53690553b9bdf0::t_5ac48f08f1fa80 112-115
+  s_53690553b9bdf0::t_4b55a44ba89463 117
+test/rooms.test.ts
+  s_53690553b9bdf0::t_bcfe04651a1f2b 1-103
+shared/rooms.ts
+  s_53690553b9bdf0::t_9480ba60d9ad70 1-41
+  s_53690553b9bdf0::t_246a2cfaeb5b47 42
+.gitignore
+  s_53690553b9bdf0::t_6ee6081c4431aa 1
+README.md
+  s_53690553b9bdf0::t_74993d27e93d35 1-37
+package-lock.json
+  s_53690553b9bdf0::t_dfb71c49629793 1-4147
+package.json
+  s_53690553b9bdf0::t_e95d3d64a74d3c 1-35
+paseo-plugin.json
+  s_53690553b9bdf0::t_4e09e5b703c61e 1-9
+tsconfig.json
+  s_53690553b9bdf0::t_5331455c5349ba 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5dc8b371156646b6d52a7e83283dabef408fb9dc",
+  "prompts": {},
+  "sessions": {
+    "s_53690553b9bdf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "65b49748-31a9-4eea-ae9d-d9b220defdc4",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Damon Meledones <dmeledon@users.noreply.github.com>"
+    }
+  }
+}
