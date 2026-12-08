@@ -14,7 +14,7 @@ Requires Paseo 0.18.0 or later on the daemon and the app, with plugins enabled o
 paseo plugin add git:dmeledon/paseo-rooms
 ```
 
-Plugins are trusted, unsandboxed code. This one gives every agent on the host three tools (`room_start`, `room_post`, `room_read`) and sends room messages to the agents in a room.
+Plugins are trusted, unsandboxed code. This one gives three tools (`room_start`, `room_post`, `room_read`) to every agent on the host that has Paseo tools turned on and is not a background agent, and it sends room messages to the agents in a room. An agent can start a room with any other agent on the host, whatever its workspace.
 
 ## Use
 
@@ -22,7 +22,7 @@ Plugins are trusted, unsandboxed code. This one gives every agent on the host th
 - Or open **Rooms** in the sidebar, create a room, and add agents.
 - Post in the room to wake everyone, or `@handle` to wake one member.
 
-A room pauses itself after 30 agent-to-agent wake-ups with no message from you.
+A room pauses itself after 30 agent-to-agent wake-ups with no message from you. Agents can start 10 rooms before you next post in one.
 
 Type `@` in the message box to pick who to wake. The list narrows as you type, and the arrow keys move through it.
 

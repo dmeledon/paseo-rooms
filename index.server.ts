@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync } from "node:fs";
 import { rename, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -8,8 +8,16 @@ import {
   type PluginServerContext,
 } from "@getpaseo/plugin/server";
 import { z } from "zod";
-import { type AgentInfo, type Room, Rooms, resolveAgent, type Send } from "./server/rooms";
-import { roomsAct, roomsWatch } from "./shared/rooms";
+import {
+  type AgentInfo,
+  MEMBERS_MAX,
+  parseState,
+  type Room,
+  Rooms,
+  resolveAgent,
+  type Send,
+} from "./server/rooms";
+import { MESSAGE_MAX, roomsAct, roomsWatch } from "./shared/rooms";
 
 type Paseo = AgentToolContext["paseo"];
 
@@ -20,11 +28,22 @@ const dir = path.join(
 );
 const file = path.join(dir, "state.json");
 
-function load(): Room[] {
+/** The saved rooms. A file that cannot be understood is moved aside, never overwritten. */
+function load(): { rooms: Room[]; aside?: string } {
+  let json: string;
   try {
-    return JSON.parse(readFileSync(file, "utf8")).rooms;
-  } catch {
-    return [];
+    json = readFileSync(file, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return { rooms: [] };
+    throw error;
+  }
+  try {
+    return { rooms: parseState(json) };
+  } catch (error) {
+    const aside = `${file}.damaged-${Date.now()}`;
+    renameSync(file, aside);
+    console.error(`paseo-rooms: state.json could not be read and was moved to ${aside}`, error);
+    return { rooms: [], aside };
   }
 }
 
@@ -32,8 +51,12 @@ function load(): Room[] {
 // it reads the message. Switch to "queue" if delivery must be guaranteed over being prompt.
 const sender =
   (paseo: Paseo): Send =>
-  async (agentId, text) => {
-    await paseo.agents.ref(agentId).send(text, { activeTurnBehavior: "steer" });
+  async (agentId, text, fromAgentId) => {
+    // With a source agent Paseo marks the message as coming from that agent. Without one it
+    // is delivered as the user's own prompt, which is right only for the user's posts.
+    await paseo.agents
+      .ref(agentId)
+      .send(text, { activeTurnBehavior: "steer", sourceAgentId: fromAgentId });
   };
 
 async function listAgents(paseo: Paseo): Promise<AgentInfo[]> {
@@ -54,7 +77,17 @@ export default function contribute(server: PluginServerContext) {
   let writing = Promise.resolve();
   mkdirSync(dir, { recursive: true, mode: 0o700 });
 
-  const rooms: Rooms = new Rooms(load(), {
+  const saved = load();
+  if (saved.aside) {
+    server.notifications
+      .send({
+        title: "Rooms could not read its saved rooms",
+        body: `Rooms started empty. The old file was kept as ${path.basename(saved.aside)} in ${dir}.`,
+        open: { type: "screen", screenId: "rooms", params: {} },
+      })
+      .catch((error) => console.error("paseo-rooms: could not notify", error));
+  }
+  const rooms: Rooms = new Rooms(saved.rooms, {
     changed() {
       // ponytail: the whole state is rewritten on every change. Move transcripts to an
       // append-only file per room if they grow large.
@@ -81,19 +114,21 @@ export default function contribute(server: PluginServerContext) {
     input: z.object({
       name: z.string().trim().min(1).max(60).describe("Short room name"),
       members: z
-        .array(z.string().min(1))
+        .array(z.string().min(1).max(200))
         .min(1)
+        .max(MEMBERS_MAX - 1)
         .describe("The other agents: agent IDs or titles. A unique part of a title is enough."),
       message: z
         .string()
         .trim()
         .min(1)
+        .max(MESSAGE_MAX)
         .describe("Opening message: what the room is for and what you want from the members"),
     }),
     async execute({ name, members, message }, { agent, paseo }) {
       const others = (await listAgents(paseo)).filter((a) => a.id !== agent.id);
       const picked = new Map(members.map((query) => resolveAgent(query, others)).map((a) => [a.id, a]));
-      const room = rooms.create(name, [{ id: agent.id, title: agent.title }, ...picked.values()]);
+      const room = rooms.create(name, [{ id: agent.id, title: agent.title }, ...picked.values()], "agent");
       const me = room.members[0];
       await rooms.post(sender(paseo), room, me, message, { wakeAll: true });
       const handles = room.members.slice(1).map((m) => `@${m.handle} (${m.title})`);
@@ -108,8 +143,8 @@ export default function contribute(server: PluginServerContext) {
     description:
       "Post a message to a chat room you are a member of. Mention @handle (or @all) to wake members; @human notifies the user. A post with no mention wakes nobody.",
     input: z.object({
-      room: z.string().optional().describe("Room name. Optional when you are in only one room."),
-      message: z.string().trim().min(1),
+      room: z.string().max(100).optional().describe("Room name. Optional when you are in only one room."),
+      message: z.string().trim().min(1).max(MESSAGE_MAX),
     }),
     async execute({ room: ref, message }, { agent, paseo }) {
       const { room, member } = rooms.forAgent(agent.id, ref);
@@ -131,7 +166,7 @@ export default function contribute(server: PluginServerContext) {
     name: "room_read",
     description: "Read the latest messages and the member list of a chat room you are a member of.",
     input: z.object({
-      room: z.string().optional().describe("Room name. Optional when you are in only one room."),
+      room: z.string().max(100).optional().describe("Room name. Optional when you are in only one room."),
       limit: z.number().int().min(1).max(200).optional().describe("Messages to return. Default 30."),
     }),
     execute({ room: ref, limit }, { agent }) {
@@ -140,7 +175,8 @@ export default function contribute(server: PluginServerContext) {
     },
   });
 
-  // Every agent gets the tools, so joining a room never needs a session reopen.
+  // Every agent that is not a background agent gets the tools, so joining a room never needs
+  // a session reopen.
   server.addHook("agent.open.before", async ({ request }) => {
     if (request.background) return;
     return { ...request, tools: [...request.tools, roomStart, roomPost, roomRead] };

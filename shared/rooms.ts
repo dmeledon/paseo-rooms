@@ -21,6 +21,10 @@ const room = z.object({
 
 export type RoomView = z.infer<typeof room>;
 
+/** Longest room message, in characters. */
+export const MESSAGE_MAX = 8000;
+const id = z.string().max(100);
+
 // ponytail: every change pushes every room in full. Send deltas if transcripts get long.
 export const roomsWatch = defineSubscription({
   name: "rooms.watch",
@@ -32,11 +36,11 @@ export const roomsAct = defineRpc({
   name: "rooms.act",
   input: z.discriminatedUnion("type", [
     z.object({ type: z.literal("create"), name: z.string().trim().min(1).max(60) }),
-    z.object({ type: z.literal("remove"), roomId: z.string() }),
-    z.object({ type: z.literal("addMember"), roomId: z.string(), agentId: z.string() }),
-    z.object({ type: z.literal("removeMember"), roomId: z.string(), agentId: z.string() }),
-    z.object({ type: z.literal("post"), roomId: z.string(), text: z.string().trim().min(1) }),
-    z.object({ type: z.literal("setPaused"), roomId: z.string(), paused: z.boolean() }),
+    z.object({ type: z.literal("remove"), roomId: id }),
+    z.object({ type: z.literal("addMember"), roomId: id, agentId: id }),
+    z.object({ type: z.literal("removeMember"), roomId: id, agentId: id }),
+    z.object({ type: z.literal("post"), roomId: id, text: z.string().trim().min(1).max(MESSAGE_MAX) }),
+    z.object({ type: z.literal("setPaused"), roomId: id, paused: z.boolean() }),
   ]),
   output: z.object({ ok: z.literal(true) }),
 });

@@ -1,34 +1,48 @@
 import { randomUUID } from "node:crypto";
+import { z } from "zod";
 import type { RoomView } from "../shared/rooms";
 
 /** The handle agents use to address the user. */
 export const HUMAN = "human";
 
-export interface Member {
-  agentId: string;
-  handle: string;
-  title: string;
+const member = z.object({
+  agentId: z.string(),
+  handle: z.string(),
+  title: z.string(),
   /** How many of the room's messages this member has been shown. */
-  cursor: number;
-}
+  cursor: z.number().int().min(0),
+});
 
-export interface Message {
-  seq: number;
-  from: string;
+const message = z.object({
+  seq: z.number(),
+  from: z.string(),
   /** The posting agent, or null for the user and for system lines. */
-  agentId: string | null;
-  text: string;
-  at: string;
-}
+  agentId: z.string().nullable(),
+  text: z.string(),
+  at: z.string(),
+});
 
-export interface Room {
-  id: string;
-  name: string;
-  members: Member[];
-  messages: Message[];
-  paused: "no" | "manual" | "budget";
+const room = z.object({
+  id: z.string(),
+  name: z.string(),
+  members: z.array(member),
+  messages: z.array(message),
+  paused: z.enum(["no", "manual", "budget"]),
   /** Agent-to-agent wake-ups since the user last posted or resumed. */
-  deliveries: number;
+  deliveries: z.number(),
+});
+
+export type Member = z.infer<typeof member>;
+export type Message = z.infer<typeof message>;
+export type Room = z.infer<typeof room>;
+
+/**
+ * Reads saved state. Throws when it is not what this plugin writes.
+ * ponytail: checks the shape only. A file edited by hand can still hold duplicate or reserved
+ * handles; whoever can write it already has the user's account.
+ */
+export function parseState(json: string): Room[] {
+  return z.object({ rooms: z.array(room) }).parse(JSON.parse(json)).rooms;
 }
 
 export interface AgentInfo {
@@ -36,8 +50,11 @@ export interface AgentInfo {
   title: string | null;
 }
 
-/** Delivers text to an agent: steers a running turn, wakes an idle agent. */
-export type Send = (agentId: string, text: string) => Promise<void>;
+/**
+ * Delivers text to an agent: steers a running turn, wakes an idle agent. `fromAgentId` is the
+ * agent whose post caused the delivery; without it the text arrives as the user's own prompt.
+ */
+export type Send = (agentId: string, text: string, fromAgentId?: string) => Promise<void>;
 
 export interface RoomsDeps {
   /** State changed: persist it and refresh the room screens. */
@@ -53,6 +70,14 @@ export const BUDGET = 30;
 const UNREAD_CAP = 30;
 /** Most messages per room sent to a room screen. */
 const VIEW_CAP = 300;
+/** Most agents in a room. */
+export const MEMBERS_MAX = 30;
+/** Most rooms on the host. */
+const ROOMS_MAX = 50;
+/** Messages kept per room. Older ones are dropped. */
+export const KEEP = 500;
+/** Rooms agents may start before the user posts or resumes in any room. */
+export const STARTS = 10;
 
 export function slug(title: string | null): string {
   const base = (title ?? "")
@@ -97,6 +122,10 @@ export function resolveAgent(query: string, agents: AgentInfo[]): AgentInfo {
 export class Rooms {
   rooms: Room[];
   private deps: RoomsDeps;
+  // ponytail: kept in memory, so reloading the plugin resets it. Save it with the rooms if
+  // agents must not get a fresh allowance that way.
+  /** Rooms agents have started since the user last posted or resumed in any room. */
+  private starts = 0;
 
   constructor(rooms: Room[], deps: RoomsDeps) {
     this.rooms = rooms;
@@ -142,9 +171,25 @@ export class Rooms {
     return { room, member: room.members.find((m) => m.agentId === agentId)! };
   }
 
-  create(name: string, agents: AgentInfo[] = []): Room {
+  /**
+   * `by` an agent counts against STARTS: the wake-up budget is per room, so without this
+   * agents could keep waking each other by starting new rooms.
+   */
+  create(name: string, agents: AgentInfo[] = [], by: "user" | "agent" = "user"): Room {
     const trimmed = name.trim();
     if (!trimmed) throw new Error("A room needs a name.");
+    // The name is quoted in what agents are sent, so it must not be able to end the quote or the line.
+    if (/[\p{Cc}\u2028\u2029"]/u.test(trimmed)) {
+      throw new Error("A room name cannot contain line breaks or double quotes.");
+    }
+    if (this.rooms.length >= ROOMS_MAX) {
+      throw new Error(`There are already ${ROOMS_MAX} rooms. The user must delete one first.`);
+    }
+    if (by === "agent" && this.starts >= STARTS) {
+      throw new Error(
+        `Agents have started ${STARTS} rooms with no message from @${HUMAN}. Ask the user to post in a room, then try again.`,
+      );
+    }
     if (this.rooms.some((r) => r.name.toLowerCase() === trimmed.toLowerCase())) {
       throw new Error(`A room called "${trimmed}" already exists.`);
     }
@@ -158,6 +203,7 @@ export class Rooms {
     };
     for (const agent of agents) this.join(room, agent);
     this.rooms.push(room);
+    if (by === "agent") this.starts++;
     this.deps.changed();
     return room;
   }
@@ -201,6 +247,7 @@ export class Rooms {
     this.push(room, author?.handle ?? HUMAN, author?.agentId ?? null, text);
     const named = mentions(text);
     if (!author) {
+      this.starts = 0;
       room.deliveries = 0;
       if (room.paused === "budget") room.paused = "no";
     }
@@ -225,7 +272,7 @@ export class Rooms {
       this.deps.notify(room, `@${author.handle} in "${room.name}"`, text);
     }
     this.deps.changed();
-    await this.deliver(send, room, targets);
+    await this.deliver(send, room, targets, author?.agentId);
     return targets.map((m) => m.handle);
   }
 
@@ -233,7 +280,10 @@ export class Rooms {
   async setPaused(send: Send, roomId: string, paused: boolean): Promise<void> {
     const room = this.byId(roomId);
     room.paused = paused ? "manual" : "no";
-    if (!paused) room.deliveries = 0;
+    if (!paused) {
+      this.starts = 0;
+      room.deliveries = 0;
+    }
     this.deps.changed();
     if (!paused) await this.deliver(send, room, room.members);
   }
@@ -266,6 +316,9 @@ export class Rooms {
   }
 
   private join(room: Room, agent: AgentInfo): Member {
+    if (room.members.length >= MEMBERS_MAX) {
+      throw new Error(`A room holds at most ${MEMBERS_MAX} agents.`);
+    }
     const taken = new Set([HUMAN, "all", "system", ...room.members.map((m) => m.handle)]);
     const base = slug(agent.title);
     let handle = base;
@@ -273,7 +326,7 @@ export class Rooms {
     const member: Member = {
       agentId: agent.id,
       handle,
-      title: agent.title ?? agent.id,
+      title: (agent.title ?? agent.id).replace(/\p{Cc}+/gu, " ").slice(0, 80),
       cursor: 0,
     };
     room.members.push(member);
@@ -283,9 +336,15 @@ export class Rooms {
   private push(room: Room, from: string, agentId: string | null, text: string): void {
     const seq = (room.messages.at(-1)?.seq ?? 0) + 1;
     room.messages.push({ seq, from, agentId, text, at: new Date().toISOString() });
+    const extra = room.messages.length - KEEP;
+    if (extra > 0) {
+      room.messages.splice(0, extra);
+      // Cursors count from the start of the list, so they move with it.
+      for (const m of room.members) m.cursor = Math.max(0, m.cursor - extra);
+    }
   }
 
-  private async deliver(send: Send, room: Room, targets: Member[]): Promise<void> {
+  private async deliver(send: Send, room: Room, targets: Member[], fromAgentId?: string): Promise<void> {
     await Promise.all(
       targets.map(async (member) => {
         const fresh = this.unread(room, member);
@@ -297,7 +356,7 @@ export class Rooms {
           `Your normal reply is not shown in the room. To answer, call room_post with room "${room.name}". Mention a member (@handle, or @all) to wake them; a post with no mention is read only when others next look. If you have nothing useful to add, do not post.`,
         ].join("\n");
         try {
-          await send(member.agentId, text);
+          await send(member.agentId, text, fromAgentId);
         } catch (error) {
           const reason = error instanceof Error ? error.message : String(error);
           this.push(room, "system", null, `Could not reach @${member.handle}: ${reason}`);
@@ -308,6 +367,7 @@ export class Rooms {
   }
 }
 
+/** Later lines of a message are indented, so its text cannot pass for another speaker's line. */
 function line(message: Message): string {
-  return `@${message.from}: ${message.text}`;
+  return `@${message.from}: ${message.text.replace(/\r\n?|[\n\v\f\u0085\u2028\u2029]/g, "\n    ")}`;
 }
