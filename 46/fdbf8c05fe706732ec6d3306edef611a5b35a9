@@ -1,0 +1,21 @@
+README.md
+  s_53690553b9bdf0::t_656b95c99f988a 5
+  s_53690553b9bdf0::t_97c828fd303393 27-34
+  s_53690553b9bdf0::t_b4a7c31c02f04f 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "46fdbf8c05fe706732ec6d3306edef611a5b35a9",
+  "prompts": {},
+  "sessions": {
+    "s_53690553b9bdf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "65b49748-31a9-4eea-ae9d-d9b220defdc4",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Damon Meledones <dmeledon@users.noreply.github.com>"
+    }
+  }
+}
