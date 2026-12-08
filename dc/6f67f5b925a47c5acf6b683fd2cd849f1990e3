@@ -1,0 +1,33 @@
+OVERVIEW.md
+  s_53690553b9bdf0::t_b157b4478b49da 13,16,22,31,37-38
+README.md
+  s_53690553b9bdf0::t_6504324884d72f 17,25
+index.server.ts
+  s_53690553b9bdf0::t_2c22d3bde14d73 1,11-20,31-39,41-46,54-59,80-90,117,119,125,131,146-147,169,178-179
+package-lock.json
+  s_53690553b9bdf0::t_fc2eceadc4cfa8 3,9
+package.json
+  s_53690553b9bdf0::t_2efbd224bc07b5 3
+server/rooms.ts
+  s_53690553b9bdf0::t_59571d907e8d5b 2,8-11,13-14,16-18,20-23,25-30,32-45,53-57,73-80,125-128,174-178,181-192,206,250,275,283-286,319-321,329,339-344,347,359,370,372
+shared/rooms.ts
+  s_53690553b9bdf0::t_5529c8ade16a63 24-27,39-43
+test/rooms.test.ts
+  s_53690553b9bdf0::t_d61f7f53205bae 4-14,17,20,114-158
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "dc6f67f5b925a47c5acf6b683fd2cd849f1990e3",
+  "prompts": {},
+  "sessions": {
+    "s_53690553b9bdf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "65b49748-31a9-4eea-ae9d-d9b220defdc4",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Damon Meledones <dmeledon@users.noreply.github.com>"
+    }
+  }
+}
