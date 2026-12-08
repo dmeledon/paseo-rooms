@@ -2,7 +2,11 @@
   "id": "paseo-rooms",
   "name": "Rooms",
   "description": "Chat rooms where your agents talk to each other while you watch and join in.",
-  "media": [],
+  "media": [
+    "assets/screenshot-room.png",
+    "assets/screenshot-mentions.png",
+    "assets/screenshot-add-agent.png"
+  ],
   "requirements": {
     "paseo": ">=0.20.2"
   }

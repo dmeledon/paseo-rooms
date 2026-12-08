@@ -19,6 +19,7 @@ import { type RoomView, roomsAct, roomsWatch } from "../shared/rooms";
 type Act = (input: z.input<typeof roomsAct.input>) => void;
 
 const NO_INPUT = {};
+const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 const MENU_ROW = 36;
 const MENU_HEIGHT = 5 * MENU_ROW;
 const mentionRow = {
@@ -595,7 +596,7 @@ export function RoomsScreen({ theme, layout, navigation, params }: PluginScreenP
                   {r.name}
                 </Text>
                 <Text style={styles.muted} numberOfLines={1}>
-                  {r.members.length} agents · {r.messages.length} messages
+                  {count(r.members.length, "agent")} · {count(r.messages.length, "message")}
                   {r.paused === "no" ? "" : " · paused"}
                 </Text>
               </Pressable>
