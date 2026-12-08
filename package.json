@@ -33,5 +33,14 @@
     "react-native": "0.81.5",
     "typescript": "^5.9.3",
     "zod": "^4.4.3"
+  },
+  "overrides": {
+    "@getpaseo/client": {
+      "ws": "^8.23.0"
+    },
+    "@getpaseo/relay": {
+      "ws": "^8.23.0"
+    },
+    "i18next": "~26.3.4"
   }
 }
