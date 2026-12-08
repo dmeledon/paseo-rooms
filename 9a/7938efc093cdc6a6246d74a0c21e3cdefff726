@@ -1,0 +1,27 @@
+LICENSE
+  s_53690553b9bdf0::t_a45f8ed24147fd 1-21
+OVERVIEW.md
+  s_53690553b9bdf0::t_6b6077313b5274 25
+README.md
+  s_53690553b9bdf0::t_8ad6d69af846aa 9,38-41
+package.json
+  s_53690553b9bdf0::t_492c190f758a92 6
+paseo-plugin.json
+  s_53690553b9bdf0::t_991864dc76c036 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9a7938efc093cdc6a6246d74a0c21e3cdefff726",
+  "prompts": {},
+  "sessions": {
+    "s_53690553b9bdf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "65b49748-31a9-4eea-ae9d-d9b220defdc4",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Damon Meledones <dmeledon@users.noreply.github.com>"
+    }
+  }
+}
