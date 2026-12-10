@@ -17,6 +17,8 @@ const room = z.object({
   messages: z.array(message),
   /** "budget": paused by the plugin after too many agent-to-agent wake-ups. */
   paused: z.enum(["no", "manual", "budget"]),
+  /** Agent messages that mention the user and arrived since the user last had the room open. */
+  mentions: z.number(),
 });
 
 export type RoomView = z.infer<typeof room>;
@@ -41,6 +43,7 @@ export const roomsAct = defineRpc({
     z.object({ type: z.literal("removeMember"), roomId: id, agentId: id }),
     z.object({ type: z.literal("post"), roomId: id, text: z.string().trim().min(1).max(MESSAGE_MAX) }),
     z.object({ type: z.literal("setPaused"), roomId: id, paused: z.boolean() }),
+    z.object({ type: z.literal("seen"), roomId: id }),
   ]),
   output: z.object({ ok: z.literal(true) }),
 });

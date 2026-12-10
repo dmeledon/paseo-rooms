@@ -1,6 +1,6 @@
 import type { PluginTheme } from "@getpaseo/plugin";
 import { type PluginScreenProps, usePaseo, useRpc, useSubscription } from "@getpaseo/plugin/client";
-import { Icon, ScrollView, TextInput } from "@getpaseo/plugin/client/ui";
+import { Icon, Markdown, ScrollView, TextInput } from "@getpaseo/plugin/client/ui";
 import { useQuery } from "@tanstack/react-query";
 import {
   type ComponentProps,
@@ -20,6 +20,10 @@ type Act = (input: z.input<typeof roomsAct.input>) => void;
 
 const NO_INPUT = {};
 const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+// ponytail: an agent's color is its position in the room, so it is unique but shifts when an
+// earlier member leaves. Save a color with each member if that matters.
+/** One hue per position, stepping by the golden angle and skipping the greens, which are @human's. */
+const agentColor = (index: number) => `hsl(${(190 + ((index * 137.5) % 280)) % 360}, 65%, 60%)`;
 const MENU_ROW = 36;
 const MENU_HEIGHT = 5 * MENU_ROW;
 const mentionRow = {
@@ -371,6 +375,15 @@ function Room({
   // match nearest the input, Up/Down move, Enter or Tab pick, Escape closes.
   // ponytail: the menu follows an @word at the end of the draft, not at the caret.
   // Track the selection if editing mentions mid-message matters.
+  // Having the room on screen reads its mentions of the user.
+  useEffect(() => {
+    if (room.mentions > 0) act({ type: "seen", roomId: room.id });
+  }, [room.id, room.mentions, act]);
+  // A handle that has left the room has no position, so it gets one from its letters.
+  const colorOf = (handle: string) => {
+    const index = room.members.findIndex((m) => m.handle === handle);
+    return agentColor(index >= 0 ? index : [...handle].reduce((sum, c) => sum + c.charCodeAt(0), 0));
+  };
   const partial = /(?:^|\s)@([a-z0-9-]*)$/i.exec(draft)?.[1].toLowerCase() ?? null;
   const [dismissed, setDismissed] = useState<string | null>(null);
   const [choice, setChoice] = useState<{ index: number; partial: string } | null>(null);
@@ -442,14 +455,14 @@ function Room({
         />
       </View>
       <View style={styles.bar}>
-        {room.members.map((member) => (
+        {room.members.map((member, index) => (
           <View key={member.agentId} style={styles.chip}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Open ${member.title}`}
               onPress={() => openAgent(member.agentId)}
             >
-              <Text style={styles.text}>@{member.handle}</Text>
+              <Text style={{ color: agentColor(index) }}>@{member.handle}</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -489,16 +502,14 @@ function Room({
             </Text>
           ) : (
             <View key={message.seq}>
-              <Text style={message.kind === "human" ? styles.fromHuman : styles.from}>
+              <Text style={message.kind === "human" ? styles.fromHuman : [styles.from, { color: colorOf(message.from) }]}>
                 @{message.from}
                 <Text style={styles.muted}>
                   {"  "}
                   {new Date(message.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </Text>
               </Text>
-              <Text style={styles.text} selectable>
-                {message.text}
-              </Text>
+              <Markdown>{message.text}</Markdown>
             </View>
           ),
         )}
@@ -598,6 +609,7 @@ export function RoomsScreen({ theme, layout, navigation, params }: PluginScreenP
                 <Text style={styles.muted} numberOfLines={1}>
                   {count(r.members.length, "agent")} · {count(r.messages.length, "message")}
                   {r.paused === "no" ? "" : " · paused"}
+                  {r.mentions > 0 ? ` · ${count(r.mentions, "mention")}` : ""}
                 </Text>
               </Pressable>
             ))}

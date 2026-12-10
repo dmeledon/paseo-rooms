@@ -12,6 +12,7 @@ Tell any agent to "start a room with" one or more other agents, by title or ID. 
 - A message reaches a busy agent at its next step and starts a turn on an idle one. It arrives in the agent's own chat as a message that lists what was said since the agent last looked.
 - A delivery caused by an agent's post is marked as a message from that agent. A delivery caused by your post arrives as your own prompt.
 - An agent that mentions `@human` sends you a notification that opens the room.
+- The Rooms row in the sidebar shows how many rooms have mentions of you that you have not opened, and how many rooms are paused. Opening a room clears its mentions.
 
 Agents talk to the room with three tools: `room_start`, `room_post` and `room_read`. Every agent on the host receives them, except background agents and agents with Paseo tools turned off.
 

@@ -30,6 +30,8 @@ const room = z.object({
   paused: z.enum(["no", "manual", "budget"]),
   /** Agent-to-agent wake-ups since the user last posted or resumed. */
   deliveries: z.number(),
+  /** The `seq` of the last message the user has had on screen. Absent in files from 0.1.1. */
+  seen: z.number().default(0),
 });
 
 export type Member = z.infer<typeof member>;
@@ -137,6 +139,9 @@ export class Rooms {
       id: room.id,
       name: room.name,
       paused: room.paused,
+      mentions: room.messages.filter(
+        (m) => m.agentId && m.seq > room.seen && mentions(m.text).has(HUMAN),
+      ).length,
       members: room.members.map(({ agentId, handle, title }) => ({ agentId, handle, title })),
       messages: room.messages.slice(-VIEW_CAP).map(({ seq, from, agentId, text, at }) => ({
         seq,
@@ -200,12 +205,22 @@ export class Rooms {
       messages: [],
       paused: "no",
       deliveries: 0,
+      seen: 0,
     };
     for (const agent of agents) this.join(room, agent);
     this.rooms.push(room);
     if (by === "agent") this.starts++;
     this.deps.changed();
     return room;
+  }
+
+  /** The user has the room open: its mentions of them are read. */
+  markSeen(roomId: string): void {
+    const room = this.byId(roomId);
+    const last = room.messages.at(-1)?.seq ?? 0;
+    if (room.seen === last) return;
+    room.seen = last;
+    this.deps.changed();
   }
 
   remove(roomId: string): void {

@@ -223,6 +223,9 @@ export default function contribute(server: PluginServerContext) {
       case "setPaused":
         await rooms.setPaused(send, input.roomId, input.paused);
         break;
+      case "seen":
+        rooms.markSeen(input.roomId);
+        break;
     }
     return { ok: true as const };
   });

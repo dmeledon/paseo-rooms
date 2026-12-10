@@ -156,3 +156,19 @@ test("saved state is accepted only in the shape the plugin writes", () => {
   assert.throws(() => parseState('{"rooms":[{"id":"x","name":"y"}]}'));
   assert.throws(() => parseState('{"rooms":'));
 });
+
+test("a room counts the mentions of the user until the user has seen them", async () => {
+  const { rooms, room, send } = setup();
+  const [impl] = room.members;
+  await rooms.post(send, room, impl, "@human look");
+  await rooms.post(send, room, impl, "@reviewer not for the user");
+  await rooms.post(send, room, null, "the user saying @human does not count");
+  assert.equal(rooms.view()[0].mentions, 1);
+  rooms.markSeen(room.id);
+  assert.equal(rooms.view()[0].mentions, 0);
+  await rooms.post(send, room, impl, "@human again");
+  assert.equal(rooms.view()[0].mentions, 1);
+  // Files saved before this field existed load with nothing seen.
+  const { seen: _seen, ...old } = room;
+  assert.equal(parseState(JSON.stringify({ rooms: [old] }))[0].seen, 0);
+});
