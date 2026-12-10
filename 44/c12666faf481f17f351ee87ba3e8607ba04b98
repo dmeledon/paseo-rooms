@@ -1,0 +1,35 @@
+OVERVIEW.md
+  s_53690553b9bdf0::t_d595a75391e406 15
+client/rooms.tsx
+  s_53690553b9bdf0::t_3632297cd4c7ab 3,23-26,378-386,458,465,505,512,612
+index.client.tsx
+  s_53690553b9bdf0::t_f6de11c60dcb3b 1-8,10,12-21,27-47
+index.server.ts
+  s_53690553b9bdf0::t_4e93f2b25b7b71 226-228
+server/rooms.ts
+  s_53690553b9bdf0::t_1040d52f8572f2 33-34,142-144,208,217-225
+shared/rooms.ts
+  s_53690553b9bdf0::t_9ff125d20f8254 20-21,46
+test/rooms.test.ts
+  s_53690553b9bdf0::t_ed2885274affaa 159-174
+package-lock.json
+  s_53690553b9bdf0::t_79838e2d7fbd89 3,9
+package.json
+  s_53690553b9bdf0::t_91609781ed87ac 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "44c12666faf481f17f351ee87ba3e8607ba04b98",
+  "prompts": {},
+  "sessions": {
+    "s_53690553b9bdf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "65b49748-31a9-4eea-ae9d-d9b220defdc4",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Damon Meledones <dmeledon@users.noreply.github.com>"
+    }
+  }
+}
