@@ -1,0 +1,23 @@
+client/rooms.tsx
+  s_53690553b9bdf0::t_e78c158a749570 27-34,72,102-103,515-518,526,620
+package-lock.json
+  s_53690553b9bdf0::t_d2b217885bb001 3,9
+package.json
+  s_53690553b9bdf0::t_8e61d2a0e11bdc 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0a75955a8d8c268e10009c4af16ecd4e69c6a3fb",
+  "prompts": {},
+  "sessions": {
+    "s_53690553b9bdf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "65b49748-31a9-4eea-ae9d-d9b220defdc4",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Damon Meledones <dmeledon@users.noreply.github.com>"
+    }
+  }
+}
