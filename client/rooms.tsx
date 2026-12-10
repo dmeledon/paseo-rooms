@@ -24,6 +24,14 @@ const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 // earlier member leaves. Save a color with each member if that matters.
 /** One hue per position, stepping by the golden angle and skipping the greens, which are @human's. */
 const agentColor = (index: number) => `hsl(${(190 + ((index * 137.5) % 280)) % 360}, 65%, 60%)`;
+/** Does the text mention the user? Same rule as the server's mentions(). */
+const tagsHuman = (text: string) => /@human(?![a-z0-9-])/i.test(text);
+/** Bolds @human so it stands out in a long message. Code is left alone: the asterisks would show. */
+const boldHuman = (text: string) =>
+  text
+    .split(/(```[\s\S]*?```|`[^`\n]*`)/)
+    .map((part, i) => (i % 2 ? part : part.replace(/@human(?![a-z0-9-])/gi, "**$&**")))
+    .join("");
 const MENU_ROW = 36;
 const MENU_HEIGHT = 5 * MENU_ROW;
 const mentionRow = {
@@ -61,6 +69,7 @@ function useStyles(theme: PluginTheme, compact: boolean) {
       },
       title: { color: colors.foreground, fontSize: 16, fontWeight: "600" as const, flexGrow: 1 },
       text: { color: colors.foreground },
+      unread: { color: colors.foreground, fontWeight: "700" as const },
       muted: { color: colors.foregroundMuted },
       empty: { color: colors.foregroundMuted, padding: pad, lineHeight: 20 },
       chip: {
@@ -90,6 +99,8 @@ function useStyles(theme: PluginTheme, compact: boolean) {
       transcriptBody: { padding: pad, gap: 10 },
       from: { color: colors.foreground, fontWeight: "600" as const },
       fromHuman: { color: colors.accent, fontWeight: "600" as const },
+      // A message that mentions the user: a bar in the user's color down its left edge.
+      forHuman: { borderLeftWidth: 3, borderLeftColor: colors.accent, paddingLeft: 8 },
       composer: {
         flexDirection: "row" as const,
         gap: 8,
@@ -501,7 +512,10 @@ function Room({
               {message.text}
             </Text>
           ) : (
-            <View key={message.seq}>
+            <View
+              key={message.seq}
+              style={message.kind === "agent" && tagsHuman(message.text) ? styles.forHuman : undefined}
+            >
               <Text style={message.kind === "human" ? styles.fromHuman : [styles.from, { color: colorOf(message.from) }]}>
                 @{message.from}
                 <Text style={styles.muted}>
@@ -509,7 +523,7 @@ function Room({
                   {new Date(message.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </Text>
               </Text>
-              <Markdown>{message.text}</Markdown>
+              <Markdown>{message.kind === "agent" ? boldHuman(message.text) : message.text}</Markdown>
             </View>
           ),
         )}
@@ -603,7 +617,7 @@ export function RoomsScreen({ theme, layout, navigation, params }: PluginScreenP
                 style={r.id === room?.id ? styles.listRowActive : styles.listRow}
                 onPress={() => setPicked(r.id)}
               >
-                <Text style={styles.text} numberOfLines={1}>
+                <Text style={r.mentions > 0 ? styles.unread : styles.text} numberOfLines={1}>
                   {r.name}
                 </Text>
                 <Text style={styles.muted} numberOfLines={1}>

@@ -1,6 +1,6 @@
 {
   "name": "paseo-rooms",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Paseo plugin: chat rooms where your agents talk to each other while you watch and join in.",
   "license": "MIT",
